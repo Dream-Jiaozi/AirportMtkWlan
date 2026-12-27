@@ -23,11 +23,17 @@ Upstream had already implemented a related, more minimal link-check bypass in [f
 
 Original test record: [Jiaolong16Pro-Hackintosh wireless report](https://github.com/Dream-Jiaozi/Jiaolong16Pro-Hackintosh/blob/2c56331632a262f0568a81c7edb7598316bf6ea8/WIRELESS-2026-12-27.md).
 
-## Backport reference
+## Backport reference (original source verified 2026-12-28)
 
-[MT7922-24H32-v2.4.8-experimental.patch](MT7922-24H32-v2.4.8-experimental.patch) reconstructs the recorded opt-in logic against the pinned v2.4.8 source. **It is not a copy of the original local source tree**: the test computer was offline at publication, so this reconstructed source is not claimed to produce the historical binary byte for byte. A source diff application check against the pinned file and a synthetic two-match fixture passed; no new macOS build or real-device verification of this reconstructed patch was performed. The original local implementation was built and tested on the above hardware.
+[MT7922-24H32-v2.4.8-experimental.patch](MT7922-24H32-v2.4.8-experimental.patch) now contains the **exact original local git diff**, retrieved directly from the test computer on 2026-12-28 (China time), against the pinned v2.4.8 commit. The original Patcher binary SHA-256 was rechecked and matches the historical record below; `git diff --check` passed. The earlier reconstructed reference was replaced after confirming its two 42-byte arrays and opt-in guard agree with the original. No new build was made.
 
-The original local binary SHA-256 was `90e4e69ab5d562b26715f1880b9979a374d784974401184b3d7b4d944140060f`; this is historical provenance, not a checksum for a new build.
+The original local binary SHA-256 was `90e4e69ab5d562b26715f1880b9979a374d784974401184b3d7b4d944140060f`; this was independently rechecked against the original local build on the test computer, not a checksum for a new build.
+
+The original build used the pinned MacKernelSDK submodule (`3f750085caa17ec3a7880f11c11bf4f48cd6a164`), and the upstream `bluetooth/build-bluetooth.sh` with only the firmware-building section removed, invoked as `MODULE_VERSION=2.4.9 bash bluetooth/build-patcher-only-local.sh`. No firmware installer was deployed. The original build script differs only by skipping the firmware build.
+
+### Additional finding from direct inspection (2026-12-28)
+
+On the running 24H32 system, read-only inspection of the on-disk `/usr/sbin/bluetoothd` found exactly one match for our full original signature, zero patched-signature matches, and one exact match for the upstream 24H241 `kClkFind` pattern. This shows the upstream newer, one-byte patch pattern also matches 24H32 on this machine; we have **not** booted or audio-tested the upstream build itself. Prefer upstream's one-byte solution when independently validated; our two-byte opt-in patch is a historical v2.4.8 experiment, not a proposed replacement for upstream main.
 
 The reference is only for v2.4.8 / the recorded 24H32 signature. Do not apply it to current main or stack it with upstream's A2dpClock patch. Prefer upstream supported releases when available. The guard is kernel family plus exact instruction pattern, not a blanket assertion of compatibility with all Sequoia builds. No Apple system files, EFI, personal identifiers, or new binary distribution are included.
 
